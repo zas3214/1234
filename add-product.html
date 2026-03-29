@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Add Product - My Product Website</title>
+<style>
+  :root { --blue: #3b82f6; --section: #eef5ff; --text: #223b58; --btn-start: #57a5ff; --btn-end: #2c6cff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #eef7ff, #f8fbff); color:#223b58; }
+  header { background: linear-gradient(120deg, #3f7be1, #3767d8); color:#fff; padding:1.2rem; text-align:center; }
+  nav { background: linear-gradient(120deg, #3563b2, #2c5396); display:flex; justify-content:center; gap:1rem; padding:.6rem; }
+  nav a { color:#fff; text-decoration:none; font-weight:600; }
+  main { max-width: 600px; margin: 1.5rem auto; padding: 1rem; }
+  .card { background: var(--section); border-radius:10px; padding:1.2rem; box-shadow:0 1px 8px rgba(0,0,0,.08); }
+  h1 { margin-bottom: 1rem; }
+  label { display:block; margin:.6rem 0 .2rem; font-weight:600; color:#2f4f74; }
+  input, textarea { width:100%; padding:.7rem; border:1px solid #b8c8df; border-radius:6px; }
+  button { margin-top:1rem; width:100%; padding:.75rem; border:none; border-radius:6px; background: linear-gradient(120deg, var(--btn-start), var(--btn-end)); color:#fff; font-weight:600; cursor:pointer; }
+  button:hover { filter: brightness(1.05); }
+  .small { margin-top:.8rem; color:#526f94; font-size:.9rem; }
+</style>
+</head>
+<body>
+<header><h1>Add Product</h1></header>
+<nav><a href="hmtl.txt">Home</a><a href="#">Product</a><a href="login.html">Login</a></nav>
+<main>
+  <section class="card">
+    <h2 class="section-title">Add New Product</h2>
+    <form action="/add-product" method="post">
+      <label for="name">Product Name</label>
+      <input id="name" name="name" type="text" placeholder="Enter product name" required>
+      <label for="price">Price</label>
+      <input id="price" name="price" type="number" placeholder="e.g. 199" required>
+      <label for="desc">Description</label>
+      <textarea id="desc" name="description" rows="4" placeholder="Enter product description" required></textarea>
+      <button type="submit">Save Product</button>
+    </form>
+    <p class="small">This form submits to /add-product (for server processing). If no backend, change to a JS handler.</p>
+  </section>
+</main>
+<footer style="text-align:center; padding:.8rem; color:#46608f;">© 2026 My Website. All rights reserved.</footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Product Details - My Product Website</title>
+<style>
+  :root { --blue:#3b82f6; --section:#eef5ff; --text:#223b58; --btn-start:#57a5ff; --btn-end:#2c6cff; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef7ff,#f8fbff);color:#223b58;}
+  header{background:linear-gradient(120deg,#3f7be1,#3767d8);color:#fff;padding:1.2rem;text-align:center;position:sticky;top:0;z-index:1000;}
+  nav{background:linear-gradient(120deg,#3563b2,#2c5396);padding:.6rem 1rem;display:flex;justify-content:center;gap:1rem;position:sticky;top:64px;z-index:999;}
+  nav a{color:#fff;text-decoration:none;font-weight:600;}
+  main{max-width:900px;margin:2rem auto;padding:1rem;}
+  .card{background:var(--section);border-radius:10px;padding:1.2rem;box-shadow:0 4px 16px rgba(22,53,100,.12);}
+  .section-title{color:var(--blue);margin-bottom:.8rem;font-size:1.4rem;}
+  .detail-group p{margin:.5rem 0;line-height:1.5;}
+  .btn{display:inline-block;background:linear-gradient(120deg,var(--btn-start),var(--btn-end));color:#fff;padding:.6rem 1rem;border-radius:6px;border:0;cursor:pointer;text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<header><h1>Product Details</h1></header>
+<nav>
+  <a href="hmtl.txt">Home</a>
+  <a href="product.html">Product</a>
+  <a href="add-product.html">Add Product</a>
+  <a href="login.html">Login</a>
+</nav>
+<main>
+  <section class="card">
+    <h2 class="section-title">Selected Product: Product A</h2>
+    <div class="detail-group">
+      <p><strong>Price:</strong> $199</p>
+      <p><strong>Description:</strong> This is a friendly product at a great value. Perfect for beginners and everyday use.</p>
+      <p><strong>Features:</strong> Reliable, easy to use, low maintenance, and stable performance.</p>
+      <p><strong>Stock:</strong> In stock (54 units available)</p>
+      <p><strong>Category:</strong> Consumer Electronics</p>
+    </div>
+    <a class="btn" href="hmtl.txt">Back to Products</a>
+  </section>
+</main>
+<footer style="text-align:center;padding:1rem;color:#6a7fa4;">© 2026 My Website. All rights reserved.</footer>
+</body>
+</html>

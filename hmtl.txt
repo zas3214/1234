@@ -1,118 +1,297 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Simple Product Website</title>
+
 <style>
   :root {
-    --blue: #1a73e8;
-    --light-bg: #f7f8fa;
-    --section: #eceff5;
-    --dark: #222;
-    --text: #333;
+    --blue: #3b82f6;
+    --section: #eef5ff;
+    --text: #223b58;
+    --dark-text: #0f203e;
+    --muted-text: #55647e;
+    --bg: #f8fbff;
+    --card-shadow: 0 4px 16px rgba(22,53,100,.12);
+    --radius: 10px;
+    --transition: 0.3s ease;
   }
+
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: Arial, sans-serif; color: var(--text); background:#fff; line-height:1.5; }
-  header { background: var(--blue); color:#fff; padding:1.2rem; text-align:center;}
-  nav { background:#2d3d5c; padding:.6rem 1rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;}
-  nav a { color:#fff; text-decoration:none; font-weight:600; }
-  main { max-width:1200px; margin:1.2rem auto; padding:0 1rem; }
-  section.card { background: var(--section); border-radius:10px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 4px rgba(0,0,0,.08);}
-  .section-title { color:var(--blue); margin-bottom:.8rem; font-size:1.3rem;}
-  .product-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
-  .product-item { border:1px solid #d8e1f0; border-radius:8px; background:#fff; padding:.9rem; }
-  .product-item h3 { margin-bottom:.4rem; color:#1a1f3f; font-size:1.1rem;}
-  .product-item p { margin:.3rem 0; color:#555; }
-  .btn { display:inline-block; background:var(--blue); color:#fff; border:none; border-radius:6px; padding:.58rem .85rem; cursor:pointer; text-decoration:none; font-weight:600; }
-  .btn:hover { background:#1558b7; }
-  form { display:grid; gap:.8rem; }
-  label { display:block; font-weight:600; color:#2f3a53;}
-  input, textarea { width:100%; padding:.7rem; border:1px solid #bcc8df; border-radius:6px; background:#fff; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, #eef7ff, #f8fbff);
+    line-height:1.55;
+    min-height:100vh;
+  }
+
+  .skip-link {
+    position:absolute;
+    top:-40px;
+    left:1rem;
+    background:#1558b7;
+    color:#fff;
+    padding:0.5rem 0.75rem;
+    border-radius:6px;
+    z-index:10000;
+    text-decoration:none;
+    transition: top .2s ease;
+  }
+
+  .skip-link:focus {
+    top:1rem;
+  }
+
+  header {
+    background: linear-gradient(120deg, #3f7be1, #e0e9ff);
+    color:#fff;
+    padding:1.2rem 1rem;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:1000;
+  }
+
+  nav {
+    background: linear-gradient(120deg, #3563b2, #2c5396);
+    padding:.6rem 1rem;
+    display:flex;
+    justify-content:center;
+    gap:0.75rem;
+    flex-wrap:wrap;
+    position:sticky;
+    top:4.3rem;
+    z-index:999;
+  }
+
+  nav a {
+    color:#fff;
+    text-decoration:none;
+    font-weight:600;
+    padding:.36rem .72rem;
+    border-radius:6px;
+    transition: background .25s ease, transform .2s ease;
+  }
+
+  nav a:hover,
+  nav a:focus-visible {
+    background: rgba(255,255,255,0.18);
+    transform: translateY(-1px);
+    outline:none;
+  }
+
+  main { max-width:1160px; margin:1.2rem auto; padding:0 0.9rem; }
+
+  section.card { background: var(--section); border-radius:var(--radius); padding:1.15rem; margin-bottom:1.1rem; box-shadow: var(--card-shadow); }
+
+  .hero {
+    position:relative;
+    min-height:calc(100vh - 8.5rem);
+    background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=80');
+    background-size: cover;
+    background-position: center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .hero::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: rgba(10, 28, 58, 0.46);
+    z-index:1;
+  }
+
+  .hero-content {
+    position:relative;
+    z-index:2;
+    text-align:center;
+    color:#fff;
+    max-width:740px;
+    padding:1.4rem;
+  }
+
+  .hero-content h2 { font-size:clamp(1.75rem, 4vw, 2.7rem); margin-bottom:.8rem; }
+  .hero-content p { font-size:1rem; margin-bottom:1.2rem; color:#e7eeff; }
+
+  .fade-in,
+  .slide-up { opacity:0; transform:translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .fade-in.active,
+  .slide-up.active { opacity:1; transform:translateY(0); }
+
+  .section-title { color:var(--blue); margin-bottom:.8rem; font-size:1.3rem; }
+
+  .product-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(248px,1fr)); gap:1rem; }
+
+  .product-item {
+    border:1px solid #d8e1f0;
+    border-radius:var(--radius);
+    background:#fff;
+    padding:0.95rem;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    overflow:hidden;
+  }
+
+  .product-item:hover,
+  .product-item:focus-within { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(25, 74, 131, .2); border-color:#aac7f4; }
+
+  .product-item h3 { margin-bottom:.4rem; color:var(--dark-text); font-size:1.1rem; }
+  .product-item p { margin:.3rem 0; color:var(--muted-text); }
+
+  .product-item img {
+    width:100%;
+    height:156px;
+    object-fit:cover;
+    border-radius:6px;
+    margin-bottom:.6rem;
+    transition: transform .3s ease;
+    display:block;
+  }
+
+  .product-item:hover img,
+  .product-item:focus-within img { transform: scale(1.03); }
+
+  .product-item .details { font-size:.9rem; color:#58709a; margin-top:.45rem; }
+
+  .product-item a.btn { display:inline-block; margin-top:.6rem; }
+
+  .btn {
+    display:inline-block;
+    background: linear-gradient(120deg, var(--blue), #1558b7);
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    padding:.58rem .85rem;
+    cursor:pointer;
+    text-decoration:none;
+    font-weight:600;
+    transition: transform .2s ease, filter .2s ease;
+  }
+
+  .btn:hover,
+  .btn:focus-visible { transform: translateY(-1px); filter: brightness(1.08); outline:none; }
+
+  form { display:grid; gap:.78rem; }
+  label { display:block; font-weight:600; color:#2f3a53; }
+  input, textarea {
+    width:100%;
+    padding:.7rem;
+    border:1px solid #bcc8df;
+    border-radius:6px;
+    background:#fff;
+  }
+
   input:focus, textarea:focus { outline:none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(26,115,232,.15); }
+
   footer { background:#333; color:#eee; text-align:center; padding:1rem 0; margin-top:1.5rem; }
   .small { font-size:.9rem; color:#666; margin-top:.3rem; }
+
+  @media (max-width: 700px) {
+    nav { position:static; top:auto; }
+    .hero { min-height: 46vh; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
 </style>
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <header>
   <h1>My Product Website</h1>
-  <p class="small">Simple, clean and user-friendly interface</p>
+  <p class="small">Simple, friendly and responsive product showcase</p>
 </header>
 
-<nav>
+<nav aria-label="Main navigation">
   <a href="#home">Home</a>
-  <a href="#product">Product</a>
-  <a href="#add">Add Product</a>
-  <a href="#login">Login</a>
+  <a href="product.html">Product</a>
+  <a href="add-product.html">Add Product</a>
+  <a href="login.html">Login</a>
 </nav>
 
-<main>
+<section class="hero" id="hero">
+  <div class="hero-content fade-in">
+    <h2>Discover Your Best Product</h2>
+    <p>Scroll down to explore our featured products and make the best choice.</p>
+    <a class="btn" href="#home">Shop Now</a>
+  </div>
+</section>
 
-  <section id="home" class="card">
-    <h2 class="section-title">Home - Product List</h2>
+<main id="main-content">
+  <section id="home" class="card slide-up" aria-labelledby="home-title">
+    <h2 id="home-title" class="section-title">Home - Product List</h2>
     <div class="product-list">
-      <article class="product-item">
-        <h3>Product A</h3>
+      <article class="product-item" tabindex="0" aria-label="Ocean Explorer product">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Ocean Explorer Sailing Ship">
+        <h3>Ocean Explorer</h3>
         <p>Price: $199</p>
-        <p>Entry-level product with solid performance.</p>
-        <a class="btn" href="#product">View Details</a>
+        <p>Classic sailing ship skin with dynamic white sails.</p>
+        <p class="details">Perfect for maritime adventures with a calm sea aesthetic.</p>
+        <a class="btn" href="product.html">View Details</a>
       </article>
-      <article class="product-item">
-        <h3>Product B</h3>
+      <article class="product-item" tabindex="0" aria-label="Yacht Voyager product">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1504610926078-a1611febcad3?auto=format&fit=crop&w=800&q=80" alt="Yacht Voyager at sea">
+        <h3>Yacht Voyager</h3>
         <p>Price: $299</p>
-        <p>Advanced features for power users.</p>
-        <a class="btn" href="#product">View Details</a>
+        <p>Luxury yacht skin with sleek blue accents.</p>
+        <p class="details">Designed for elite sailors who prefer class and performance.</p>
+        <a class="btn" href="product.html">View Details</a>
       </article>
-      <article class="product-item">
-        <h3>Product C</h3>
-        <p>Price: $399</p>
-        <p>Premium package with full support.</p>
-        <a class="btn" href="#product">View Details</a>
+      <article class="product-item" tabindex="0" aria-label="Sunset Cruiser product">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=800&q=80" alt="Sunset Cruiser silhouette">
+        <h3>Sunset Cruiser</h3>
+        <p>Price: $249</p>
+        <p>Warm sunset palette product with atmospheric visuals.</p>
+        <p class="details">Ideal for evening events and dreamy scenes.</p>
+        <a class="btn" href="product.html">View Details</a>
       </article>
     </div>
   </section>
-
-  <section id="product" class="card">
-    <h2 class="section-title">Product Page - Details</h2>
-    <h3>Selected product: Product A</h3>
-    <p><strong>Price:</strong> $199</p>
-    <p><strong>Description:</strong> A friendly product at a great value.</p>
-    <p><strong>Features:</strong> Reliable, easy to use, low maintenance.</p>
-    <a class="btn" href="#home">Back to Products</a>
-  </section>
-
-  <section id="add" class="card">
-    <h2 class="section-title">Add Product Page</h2>
-    <form>
-      <label for="name">Product Name</label>
-      <input id="name" type="text" placeholder="Enter product name" required>
-      <label for="price">Price</label>
-      <input id="price" type="number" placeholder="e.g. 199" required>
-      <label for="desc">Description</label>
-      <textarea id="desc" rows="4" placeholder="Enter product description" required></textarea>
-      <button class="btn" type="submit">Save Product</button>
-    </form>
-  </section>
-
-  <section id="login" class="card">
-    <h2 class="section-title">Login Page</h2>
-    <form>
-      <label for="email">Email</label>
-      <input id="email" type="email" placeholder="example@site.com" required>
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Enter password" required>
-      <button class="btn" type="submit">Login</button>
-    </form>
-    <p class="small">Use a secure connection (HTTPS) and protect your credentials.</p>
-  </section>
-
 </main>
 
 <footer>
-  <p>© 2026 My Website. All rights reserved.</p>
+  <p>© 2026 My Company. All rights reserved.</p>
 </footer>
+
+<script>
+  function animateOnScroll() {
+    const elements = document.querySelectorAll('.slide-up');
+    const heroContent = document.querySelector('.hero-content');
+    if (heroContent) heroContent.classList.add('active');
+    elements.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.85) {
+        el.classList.add('active');
+      }
+    });
+  }
+
+  window.addEventListener('scroll', animateOnScroll);
+  window.addEventListener('load', animateOnScroll);
+
+  document.querySelectorAll('.product-item').forEach((card) => {
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a')) return;
+      card.classList.add('clicked');
+      setTimeout(() => { window.location.href = 'product.html'; }, 180);
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        card.click();
+      }
+    });
+  });
+
+  document.querySelectorAll('nav a').forEach((link) => {
+    link.addEventListener('click', () => {
+      link.style.opacity = '0.8';
+      setTimeout(() => { link.style.opacity = '1'; }, 140);
+    });
+  });
+</script>
 
 </body>
 </html>

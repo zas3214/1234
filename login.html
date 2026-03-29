@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login - My Product Website</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; padding:0; background:#eef6ff; color:#223b58; }
+  .page { max-width:420px; margin:5rem auto; background:#fff; border-radius:10px; box-shadow:0 6px 20px rgba(30,66,120,.15); padding:2rem; }
+  h1 { margin-bottom:1.2rem; color:#1e3b7e; }
+  label { display:block; margin:.7rem 0 .3rem; font-weight:600; color:#475f7f; }
+  input { width:100%; padding:.7rem; border:1px solid #b8c8df; border-radius:6px; }
+  button { margin-top:1rem; width:100%; padding:.7rem; border:none; border-radius:6px; background:linear-gradient(120deg, #57a5ff, #2c6cff); color:#fff; font-weight:600; cursor:pointer; }
+  button:hover { filter:brightness(1.05); }
+  p { margin-top:.8rem; color:#667892; font-size:.9rem; }
+  a { display:inline-block; margin-top:1rem; color:#2f5db1; text-decoration:none; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <h1>Login</h1>
+    <form action="/login" method="post">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="example@site.com" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Enter your password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p>Use a secure connection (HTTPS) and protect your credentials.</p>
+    <a href="hmtl.txt">Back to Home</a>
+  </div>
+</body>
+</html>
