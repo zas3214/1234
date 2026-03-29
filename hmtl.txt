@@ -1,66 +1,118 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1234</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-        }
-        header {
-            background: #333;
-            color: #fff;
-            padding: 1rem;
-            text-align: center;
-        }
-        nav {
-            background: #444;
-            padding: 0.5rem;
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin: 0 1rem;
-        }
-        main {
-            padding: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        footer {
-            background: #333;
-            color: #fff;
-            text-align: center;
-            padding: 1rem;
-            margin-top: 2rem;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Simple Product Website</title>
+<style>
+  :root {
+    --blue: #1a73e8;
+    --light-bg: #f7f8fa;
+    --section: #eceff5;
+    --dark: #222;
+    --text: #333;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; color: var(--text); background:#fff; line-height:1.5; }
+  header { background: var(--blue); color:#fff; padding:1.2rem; text-align:center;}
+  nav { background:#2d3d5c; padding:.6rem 1rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;}
+  nav a { color:#fff; text-decoration:none; font-weight:600; }
+  main { max-width:1200px; margin:1.2rem auto; padding:0 1rem; }
+  section.card { background: var(--section); border-radius:10px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .section-title { color:var(--blue); margin-bottom:.8rem; font-size:1.3rem;}
+  .product-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+  .product-item { border:1px solid #d8e1f0; border-radius:8px; background:#fff; padding:.9rem; }
+  .product-item h3 { margin-bottom:.4rem; color:#1a1f3f; font-size:1.1rem;}
+  .product-item p { margin:.3rem 0; color:#555; }
+  .btn { display:inline-block; background:var(--blue); color:#fff; border:none; border-radius:6px; padding:.58rem .85rem; cursor:pointer; text-decoration:none; font-weight:600; }
+  .btn:hover { background:#1558b7; }
+  form { display:grid; gap:.8rem; }
+  label { display:block; font-weight:600; color:#2f3a53;}
+  input, textarea { width:100%; padding:.7rem; border:1px solid #bcc8df; border-radius:6px; background:#fff; }
+  input:focus, textarea:focus { outline:none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(26,115,232,.15); }
+  footer { background:#333; color:#eee; text-align:center; padding:1rem 0; margin-top:1.5rem; }
+  .small { font-size:.9rem; color:#666; margin-top:.3rem; }
+</style>
 </head>
 <body>
-    <header>
-        <h1>网站</h1>
-    </header>
-    <nav>
-        <a href="#home">首页</a>
-        <a href="#about">关于</a>
-        <a href="#contact">联系</a>
-    </nav>
-    <main>
-        <section id="home">
-            <h2>首页</h2>
-            <p>这是你的网站首页内容。</p>
-        </section>
-    </main>
-    <footer>
-        <p>&copy; 2024 我的网站。版权所有。</p>
-    </footer>
+
+<header>
+  <h1>My Product Website</h1>
+  <p class="small">Simple, clean and user-friendly interface</p>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#product">Product</a>
+  <a href="#add">Add Product</a>
+  <a href="#login">Login</a>
+</nav>
+
+<main>
+
+  <section id="home" class="card">
+    <h2 class="section-title">Home - Product List</h2>
+    <div class="product-list">
+      <article class="product-item">
+        <h3>Product A</h3>
+        <p>Price: $199</p>
+        <p>Entry-level product with solid performance.</p>
+        <a class="btn" href="#product">View Details</a>
+      </article>
+      <article class="product-item">
+        <h3>Product B</h3>
+        <p>Price: $299</p>
+        <p>Advanced features for power users.</p>
+        <a class="btn" href="#product">View Details</a>
+      </article>
+      <article class="product-item">
+        <h3>Product C</h3>
+        <p>Price: $399</p>
+        <p>Premium package with full support.</p>
+        <a class="btn" href="#product">View Details</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="product" class="card">
+    <h2 class="section-title">Product Page - Details</h2>
+    <h3>Selected product: Product A</h3>
+    <p><strong>Price:</strong> $199</p>
+    <p><strong>Description:</strong> A friendly product at a great value.</p>
+    <p><strong>Features:</strong> Reliable, easy to use, low maintenance.</p>
+    <a class="btn" href="#home">Back to Products</a>
+  </section>
+
+  <section id="add" class="card">
+    <h2 class="section-title">Add Product Page</h2>
+    <form>
+      <label for="name">Product Name</label>
+      <input id="name" type="text" placeholder="Enter product name" required>
+      <label for="price">Price</label>
+      <input id="price" type="number" placeholder="e.g. 199" required>
+      <label for="desc">Description</label>
+      <textarea id="desc" rows="4" placeholder="Enter product description" required></textarea>
+      <button class="btn" type="submit">Save Product</button>
+    </form>
+  </section>
+
+  <section id="login" class="card">
+    <h2 class="section-title">Login Page</h2>
+    <form>
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="example@site.com" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter password" required>
+      <button class="btn" type="submit">Login</button>
+    </form>
+    <p class="small">Use a secure connection (HTTPS) and protect your credentials.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 My Website. All rights reserved.</p>
+</footer>
+
 </body>
 </html>
