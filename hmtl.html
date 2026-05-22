@@ -221,33 +221,15 @@
 
 <main id="main-content">
   <section id="home" class="card slide-up" aria-labelledby="home-title">
-    <h2 id="home-title" class="section-title">Home - Product List</h2>
-    <div class="product-list">
-      <article class="product-item" tabindex="0" aria-label="Ocean Explorer product">
-        <img loading="lazy" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Ocean Explorer Sailing Ship">
-        <h3>Ocean Explorer</h3>
-        <p>Price: $199</p>
-        <p>Classic sailing ship skin with dynamic white sails.</p>
-        <p class="details">Perfect for maritime adventures with a calm sea aesthetic.</p>
-        <a class="btn" href="product.html">View Details</a>
-      </article>
-      <article class="product-item" tabindex="0" aria-label="Yacht Voyager product">
-        <img loading="lazy" src="https://images.unsplash.com/photo-1504610926078-a1611febcad3?auto=format&fit=crop&w=800&q=80" alt="Yacht Voyager at sea">
-        <h3>Yacht Voyager</h3>
-        <p>Price: $299</p>
-        <p>Luxury yacht skin with sleek blue accents.</p>
-        <p class="details">Designed for elite sailors who prefer class and performance.</p>
-        <a class="btn" href="product.html">View Details</a>
-      </article>
-      <article class="product-item" tabindex="0" aria-label="Sunset Cruiser product">
-        <img loading="lazy" src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=800&q=80" alt="Sunset Cruiser silhouette">
-        <h3>Sunset Cruiser</h3>
-        <p>Price: $249</p>
-        <p>Warm sunset palette product with atmospheric visuals.</p>
-        <p class="details">Ideal for evening events and dreamy scenes.</p>
-        <a class="btn" href="product.html">View Details</a>
-      </article>
+    <h2 id="home-title" class="section-title">Featured Travel Destinations</h2>
+    <div style="margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; justify-content:space-between;">
+      <label style="flex:1; min-width:220px; display:flex; gap:.5rem; align-items:center;">
+        <span style="font-weight:600; color:#1f3f72;">Search destinations:</span>
+        <input id="destination-search" type="search" placeholder="Enter city, country, or keyword" style="flex:1; min-width:0; padding:.7rem .85rem; border:1px solid #c8d5eb; border-radius:8px; background:#fff; color:#223b58;" />
+      </label>
+      <p id="search-hint" style="margin:0; color:#55647e; font-size:.95rem;">Search travel destinations in the database.</p>
     </div>
+    <div id="destination-list" class="product-list">Loading destinations…</div>
   </section>
 </main>
 
@@ -256,6 +238,66 @@
 </footer>
 
 <script>
+  const destinationList = document.getElementById('destination-list');
+  const searchInput = document.getElementById('destination-search');
+  const searchHint = document.getElementById('search-hint');
+  const isLocalFile = window.location.protocol === 'file:';
+  const BACKEND_ORIGIN = !isLocalFile ? window.location.origin : 'http://127.0.0.1:3010';
+
+  function getCardImage(destination) {
+    const query = encodeURIComponent(`${destination.name} ${destination.country} travel`);
+    return `https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80`;
+  }
+
+  function createDestinationCard(destination) {
+    const card = document.createElement('article');
+    card.className = 'product-item';
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', `${destination.name} travel destination`);
+    card.innerHTML = `
+      <img loading="lazy" src="${getCardImage(destination)}" alt="${destination.name}">
+      <h3>${destination.name}</h3>
+      <p><strong>Region:</strong> ${destination.country} · ${destination.region || 'Unknown'}</p>
+      <p>Average cost: $${destination.average_cost.toFixed(0)}</p>
+      <p class="details"><strong>Best season:</strong> ${destination.best_season} | ${destination.description}</p>
+      <a class="btn" href="product.html?id=${destination.id}">View Details</a>
+    `;
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a')) return;
+      window.location.href = `product.html?id=${destination.id}`;
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        card.click();
+      }
+    });
+    return card;
+  }
+
+  async function loadDestinations(query = '') {
+    if (!destinationList) return;
+
+    try {
+      const url = `${BACKEND_ORIGIN}/api/destinations${query ? `?q=${encodeURIComponent(query)}` : ''}`;
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) throw new Error('Unable to load destination data');
+      const destinations = await response.json();
+      destinationList.innerHTML = '';
+      if (!Array.isArray(destinations) || destinations.length === 0) {
+        destinationList.innerHTML = '<p>No matching destinations found. Try another keyword.</p>';
+        return;
+      }
+      destinations.forEach((destination) => {
+        destinationList.appendChild(createDestinationCard(destination));
+      });
+      searchHint.textContent = query ? `Showing results for "${query}".` : 'Search travel destinations in the database.';
+    } catch (error) {
+      destinationList.innerHTML = isLocalFile ? '<p>Unable to load destinations from local backend. Start the server with <code>npm start</code> or open via <code>http://localhost:3010/hmtl.html</code>.</p>' : '<p>Failed to load destinations. Please refresh or try again later.</p>';
+      console.error(error);
+    }
+  }
+
   function animateOnScroll() {
     const elements = document.querySelectorAll('.slide-up');
     const heroContent = document.querySelector('.hero-content');
@@ -268,21 +310,24 @@
     });
   }
 
-  window.addEventListener('scroll', animateOnScroll);
-  window.addEventListener('load', animateOnScroll);
+  function debounce(fn, delay) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), delay);
+    };
+  }
 
-  document.querySelectorAll('.product-item').forEach((card) => {
-    card.addEventListener('click', (event) => {
-      if (event.target.closest('a')) return;
-      card.classList.add('clicked');
-      setTimeout(() => { window.location.href = 'product.html'; }, 180);
-    });
-    card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        card.click();
-      }
-    });
+  if (searchInput) {
+    searchInput.addEventListener('input', debounce((event) => {
+      loadDestinations(event.target.value.trim());
+    }, 300));
+  }
+
+  window.addEventListener('scroll', animateOnScroll);
+  window.addEventListener('load', () => {
+    animateOnScroll();
+    loadDestinations();
   });
 
   document.querySelectorAll('nav a').forEach((link) => {

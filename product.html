@@ -15,30 +15,178 @@
   .card{background:var(--section);border-radius:10px;padding:1.2rem;box-shadow:0 4px 16px rgba(22,53,100,.12);}
   .section-title{color:var(--blue);margin-bottom:.8rem;font-size:1.4rem;}
   .detail-group p{margin:.5rem 0;line-height:1.5;}
+  .product-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:1rem;}
+  .product-item{border:1px solid #d8e1f0;border-radius:10px;background:#fff;padding:.95rem;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;overflow:hidden;}
+  .product-item:hover,.product-item:focus-within{transform:translateY(-4px);box-shadow:0 10px 22px rgba(25,74,131,.2);border-color:#aac7f4;}
+  .product-item h3{margin-bottom:.4rem;color:var(--text);font-size:1.1rem;}
+  .product-item p{margin:.3rem 0;color:#55647e;}
+  .product-item img{width:100%;height:156px;object-fit:cover;border-radius:6px;margin-bottom:.6rem;transition:transform .3s ease;display:block;}
+  .product-item:hover img,.product-item:focus-within img{transform:scale(1.03);}
+  .product-item .details{font-size:.9rem;color:#58709a;margin-top:.45rem;}
   .btn{display:inline-block;background:linear-gradient(120deg,var(--btn-start),var(--btn-end));color:#fff;padding:.6rem 1rem;border-radius:6px;border:0;cursor:pointer;text-decoration:none;font-weight:600;}
-</style>
+  .search-panel { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+  .search-panel label { display:flex; flex:1; min-width:220px; gap:.5rem; align-items:center; font-weight:600; color:#1f3f72; }
+  .search-panel input { flex:1; min-width:0; padding:.7rem .85rem; border:1px solid #c8d5eb; border-radius:8px; background:#fff; color:#223b58; }
+  .search-panel p { margin:0; color:#55647e; font-size:.95rem; }</style>
 </head>
 <body>
 <header><h1>Product Details</h1></header>
 <nav>
-  <a href="hmtl.txt">Home</a>
+  <a href="hmtl.html">Home</a>
   <a href="product.html">Product</a>
   <a href="add-product.html">Add Product</a>
   <a href="login.html">Login</a>
 </nav>
 <main>
-  <section class="card">
-    <h2 class="section-title">Selected Product: Product A</h2>
-    <div class="detail-group">
-      <p><strong>Price:</strong> $199</p>
-      <p><strong>Description:</strong> This is a friendly product at a great value. Perfect for beginners and everyday use.</p>
-      <p><strong>Features:</strong> Reliable, easy to use, low maintenance, and stable performance.</p>
-      <p><strong>Stock:</strong> In stock (54 units available)</p>
-      <p><strong>Category:</strong> Consumer Electronics</p>
+  <section class="card slide-up" aria-labelledby="home-title">
+    <h2 id="home-title" class="section-title">Featured Travel Destinations</h2>
+    <div class="search-panel">
+      <label>
+        <span>Search destinations:</span>
+        <input id="destination-search" type="search" placeholder="Enter city, country, or keyword" />
+      </label>
+      <p id="search-hint">Search travel destinations from the database.</p>
     </div>
-    <a class="btn" href="hmtl.txt">Back to Products</a>
+    <div id="destination-list" class="product-list">Loading destinations, please wait…</div>
+  </section>
+
+  <section class="card" id="destination-card">
+    <h2 class="section-title" id="destination-name">Destination loading…</h2>
+    <div class="detail-group" id="destination-content">
+      <p>Please select a destination from the search results to view details.</p>
+    </div>
+    <a class="btn" href="hmtl.html">Back to Destinations</a>
   </section>
 </main>
 <footer style="text-align:center;padding:1rem;color:#6a7fa4;">© 2026 My Website. All rights reserved.</footer>
+<script>
+  const destinationList = document.getElementById('destination-list');
+  const searchInput = document.getElementById('destination-search');
+  const searchHint = document.getElementById('search-hint');
+  const isLocalFile = window.location.protocol === 'file:';
+  const BACKEND_ORIGIN = !isLocalFile ? window.location.origin : 'http://127.0.0.1:3010';
+
+  function getCardImage(destination) {
+    return `https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80`;
+  }
+
+  function createDestinationCard(destination) {
+    const card = document.createElement('article');
+    card.className = 'product-item';
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', `${destination.name} travel destination`);
+    card.innerHTML = `
+      <img loading="lazy" src="${getCardImage(destination)}" alt="${destination.name}">
+      <h3>${destination.name}</h3>
+      <p><strong>Region:</strong> ${destination.country} · ${destination.region || 'Unknown'}</p>
+      <p>Average budget: ¥${destination.average_cost.toFixed(0)}</p>
+      <p class="details">Best season: ${destination.best_season} | ${destination.description}</p>
+      <a class="btn" href="product.html?id=${destination.id}">View details</a>
+    `;
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a')) return;
+      window.location.href = `product.html?id=${destination.id}`;
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        card.click();
+      }
+    });
+    return card;
+  }
+
+  function getQueryParam(name) {
+    const searchParams = new URLSearchParams(window.location.search);
+    return searchParams.get(name);
+  }
+
+  function createDetailSection(title, items) {
+    if (!items || !items.length) return `<p><strong>${title}:</strong> None</p>`;
+    return `
+      <div class="detail-block">
+        <h3>${title}</h3>
+        <ul>
+          ${items.map(item => `<li>${item}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  async function loadDestinations(query = '') {
+    if (!destinationList) return;
+
+    try {
+      const url = `${BACKEND_ORIGIN}/api/destinations${query ? `?q=${encodeURIComponent(query)}` : ''}`;
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) throw new Error('Unable to retrieve destinations');
+      const destinations = await response.json();
+      destinationList.innerHTML = '';
+      if (!Array.isArray(destinations) || destinations.length === 0) {
+        destinationList.innerHTML = '<p>No matching destinations found. Please try another keyword.</p>';
+        return;
+      }
+      destinations.forEach((destination) => {
+        destinationList.appendChild(createDestinationCard(destination));
+      });
+      searchHint.textContent = query ? `Showing results matching "${query}".` : 'Search travel destinations from the database.';
+    } catch (error) {
+      destinationList.innerHTML = isLocalFile ? '<p>Unable to load destinations from local backend. Start the server with <code>npm start</code> or open via <code>http://localhost:3010/product.html</code>.</p>' : '<p>Failed to load destinations. Please refresh or try again later.</p>';
+      console.error(error);
+    }
+  }
+
+  async function loadDestination() {
+    const id = getQueryParam('id');
+    const nameElement = document.getElementById('destination-name');
+    const contentElement = document.getElementById('destination-content');
+    if (!id) {
+      nameElement.textContent = 'Please select a destination from the search results';
+      contentElement.innerHTML = '<p>Please select a destination from the search results to view details.</p>';
+      return;
+    }
+
+    try {
+      const response = await fetch(`${BACKEND_ORIGIN}/api/destinations/${encodeURIComponent(id)}`);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to load destination details');
+      }
+      const destination = await response.json();
+      nameElement.textContent = destination.name;
+      contentElement.innerHTML = `
+        <p><strong>Region:</strong> ${destination.country} · ${destination.region || 'Unknown'}</p>
+        <p><strong>Estimated budget:</strong> ¥${destination.average_cost.toFixed(0)}</p>
+        <p><strong>Best season:</strong> ${destination.best_season}</p>
+        <p><strong>Description:</strong> ${destination.description}</p>
+        ${createDetailSection('Recommended hotels', destination.hotels.map(hotel => `${hotel.name} (${hotel.rating}★) - ¥${hotel.pricePerNight} / night`))}
+        ${createDetailSection('Recommended tours', destination.tours.map(tour => `${tour.title} - ${tour.durationDays} days / ¥${tour.price}`))}
+      `;
+    } catch (error) {
+      nameElement.textContent = 'Load failed';
+      contentElement.innerHTML = '<p>Unable to load destination details. Please refresh or try again later.</p>';
+      console.error(error);
+    }
+  }
+
+  function debounce(fn, delay) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), delay);
+    };
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', debounce((event) => {
+      loadDestinations(event.target.value.trim());
+    }, 300));
+  }
+
+  window.addEventListener('load', () => {
+    loadDestinations();
+    loadDestination();
+  });
+</script>
 </body>
 </html>
